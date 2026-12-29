@@ -3,6 +3,7 @@ package http
 import (
 	"context"
 	"fmt"
+	"html"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -492,6 +493,23 @@ func newContextIncident(appCtx *domain.AppContext) *domain.Incident {
 		FirstSeenAt:    time.Now(),
 		LastSeenAt:     time.Now(),
 		AppContext:     appCtx,
+	}
+}
+
+func TestHandleIncidentDetail_CopyFullIncident(t *testing.T) {
+	inc := newContextIncident(&domain.AppContext{Shared: map[string]any{"trace_id": "t-1"}})
+	inc.Message = "Ошибка \"заказа\" <42> & возврата\nВторая строка"
+	inc.StackTrace = "#0 /vendor/lib.php(1): run()\n#1 /app/Order.php(10): save()"
+	inc.HTTPRequest = &domain.HTTPRequestContext{Headers: map[string]string{"Authorization": "[FILTERED]"}}
+	inc.Breadcrumbs = []domain.Breadcrumb{{Category: "log", Message: "Saving order"}}
+	inc.System = &domain.SystemContext{Hostname: "worker-1"}
+	inc.CodeSnippet = &domain.CodeSnippet{Lines: []domain.CodeLine{{Number: 10, Code: "$order->save();"}}}
+
+	want := *inc
+	want.CodeSnippet = &domain.CodeSnippet{File: inc.File, Line: inc.Line, Source: "client", Lines: inc.CodeSnippet.Lines}
+	body := renderIncidentDetail(t, inc)
+	if !strings.Contains(html.UnescapeString(body), `data-copy="`+jsonPretty(want)+`"`) {
+		t.Fatal("expected copy button with the full incident, including the resolved code snippet")
 	}
 }
 
