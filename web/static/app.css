@@ -158,6 +158,8 @@ a { color: var(--blue); }
   .hrow > .hcell { border-left: 0; border-top: 1px solid var(--line); }
   .hrow > .hcell:nth-child(odd) { border-left: 1px solid var(--line); }
   .dh { padding: 16px; }
+  .dh-top { padding-right: 0; }
+  .dh-where { width: 100%; padding-right: 40px; }
 }
 
 .modal { width: calc(100% - 32px); max-width: 460px; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); box-shadow: 0 24px 64px var(--shadow); }

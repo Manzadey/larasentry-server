@@ -314,7 +314,9 @@ func (h *UIHandler) HandleIncidentDetail(w http.ResponseWriter, r *http.Request)
 		project, _ = h.projectRepo.GetByID(ctx, incident.ProjectID)
 	}
 
-	codeSnippet, _ := github.ResolveCodeSnippet(ctx, h.githubClient, project, incident, 5)
+	if snippet, _ := github.ResolveCodeSnippet(ctx, h.githubClient, project, incident, 5); snippet != nil {
+		incident.CodeSnippet = snippet
+	}
 
 	var issueURL string
 	if project != nil && project.GitHubRepo != "" {
@@ -334,7 +336,7 @@ func (h *UIHandler) HandleIncidentDetail(w http.ResponseWriter, r *http.Request)
 	data := map[string]interface{}{
 		"Incident":      incident,
 		"Project":       project,
-		"CodeSnippet":   codeSnippet,
+		"CodeSnippet":   incident.CodeSnippet,
 		"IssueURL":      issueURL,
 		"LatestRelease": latestRelease,
 		"StackGroups":   domain.GroupFrames(frames),
